@@ -4,7 +4,7 @@ Photography and videography portfolio. Static HTML, CSS, and JavaScript, hosted 
 
 ## Add photographs
 
-Put compressed, web-ready images in `public/images/`. In `site.js`, set each project's `cover` to `/images/filename.webp` and add paths to `gallery`. Assets in `public/` are served directly by Vercel under the site's domain. No storage credentials or image service are required for a curated portfolio. Do not commit raw camera files or client private galleries.
+Put compressed, web-ready images in `images/`. In `site.js`, set each project's `cover` to `/images/filename.webp` and add paths to `gallery`. These static assets are served directly by Vercel under the site's domain. No storage credentials or image service are required for a curated portfolio. Keep this Hobby deployment personal and non-commercial. Do not commit raw camera files or client private galleries.
 
 ## Run locally
 
