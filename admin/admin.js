@@ -16,7 +16,7 @@ function render(){
     <p class="muted">Cover image</p><div class="images">${image(album.cover,'cover',0)}</div>
     <label class="upload">Upload cover<input type="file" data-upload="cover" accept="image/jpeg,image/png,image/webp,image/avif"></label>
     <p class="muted">Gallery images (dragging is not needed; use arrows to reorder)</p><div class="images">${album.gallery.map((url,i)=>image(url,'gallery',i)).join('')}</div>
-    <label class="upload">Add gallery image<input type="file" data-upload="gallery" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <label class="upload">Add gallery images<input type="file" data-upload="gallery" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label>
   </article>`).join('');
 }
 function image(url,kind,index){
@@ -58,10 +58,15 @@ $('#albums').addEventListener('click',event=>{
 });
 $('#albums').addEventListener('change',async event=>{
   const input=event.target.closest('[data-upload]');if(!input||!input.files[0])return;
-  const file=input.files[0],index=Number(input.closest('.album').dataset.index);
-  if(file.size>3_000_000){status('Choose an image under 3 MB',true);return}
-  status('Uploading image…');
-  try {const {url}=await api('/api/upload',{method:'POST',headers:{'Content-Type':file.type},body:file});if(input.dataset.upload==='cover')albums[index].cover=url;else albums[index].gallery.push(url);render();status('Uploaded. Click Save changes to publish it.')}
+  const files=[...input.files],index=Number(input.closest('.album').dataset.index);
+  if(files.some(file=>file.size>3_000_000)){status('Every image must be under 3 MB',true);return}
+  status('Uploading '+files.length+' image'+(files.length===1?'':'s')+'…');
+  try {
+    const urls=[];
+    for(const file of files){const {url}=await api('/api/upload',{method:'POST',headers:{'Content-Type':file.type},body:file});urls.push(url)}
+    if(input.dataset.upload==='cover') albums[index].cover=urls[0]; else albums[index].gallery.push(...urls);
+    input.value='';render();status('Uploaded. Click Save changes to publish the images.')
+  }
   catch(error){status(error.message,true)}
 });
 api('/api/admin?action=session').then(async state=>{if(state.authenticated){await load();show(true)}}).catch(()=>status('Editor unavailable',true));
