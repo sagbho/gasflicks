@@ -25,7 +25,7 @@ function image(url,kind,index){
 }
 $('#login-form').addEventListener('submit',async event=>{
   event.preventDefault();status('Signing in…');
-  try {await api('/api/admin?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#password').value})});$('#password').value='';await load();show(true);status('Signed in')}
+  try {await api('/api/admin?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#username').value,password:$('#password').value})});$('#password').value='';await load();show(true);status('Signed in')}
   catch(error){status(error.message,true)}
 });
 async function load(){albums=(await api('/api/admin?action=albums')).albums;render()}

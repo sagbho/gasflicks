@@ -5,7 +5,7 @@ export default async function handler(req,res) {
   if (req.method === 'GET' && action === 'albums') return authenticated(req) ? json(res,200,{albums:await readAlbums()}) : json(res,401,{error:'Sign in required'});
   if (req.method !== 'POST' || !allowedOrigin(req)) return json(res,403,{error:'Forbidden'});
   if (action === 'login') {
-    if (typeof req.body?.password !== 'string' || req.body.password.length > 256 || !checkPassword(req.body.password)) return json(res,401,{error:'Incorrect password'});
+    if (typeof req.body?.username !== 'string' || req.body.username !== process.env.ADMIN_USERNAME || typeof req.body?.password !== 'string' || req.body.password.length > 256 || !checkPassword(req.body.password)) return json(res,401,{error:'Incorrect username or password'});
     res.setHeader('Set-Cookie',`gf_admin=${makeSession()}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=28800`);
     return json(res,200,{ok:true});
   }

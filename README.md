@@ -4,7 +4,7 @@ Photography and videography portfolio hosted by Vercel. The public frontend is s
 
 ## Manage albums
 
-Open `/admin/` and sign in with the generated admin password. Add, edit, delete, and reorder albums. Each album has a cover and ordered gallery. Click Save changes to publish. The editor uses a server-side scrypt password hash, an 8-hour signed HttpOnly cookie, same-origin POST checks, and a Vercel Blob store connected through `BLOB_READ_WRITE_TOKEN`. The password hash and session secret are production environment secrets, never source files.
+Open `/admin/` and sign in with the admin username and password. Add, edit, delete, and reorder albums. Each album has a cover and ordered gallery. Click Save changes to publish. The editor uses a server-side scrypt password hash, an 8-hour signed HttpOnly cookie, same-origin POST checks, and a Vercel Blob store connected through `BLOB_READ_WRITE_TOKEN`. The password hash and session secret are production environment secrets, never source files.
 
 Use compressed images under 3 MB. Vercel Hobby Blob currently includes 1 GB of storage, 10 GB of monthly transfer, 10,000 simple operations, and 2,000 advanced operations. Hobby usage stops at the limits instead of charging overages. Keep this deployment personal and non-commercial. Avoid raw camera files, private client galleries, and large videos.
 
