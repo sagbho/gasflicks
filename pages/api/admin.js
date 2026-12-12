@@ -1,4 +1,4 @@
-import {json,allowedOrigin,authenticated,makeSession,checkStoredPassword,changeStoredPassword,readAlbums,writeAlbums,validateAlbums} from './_shared.js';
+import {json,allowedOrigin,authenticated,makeSession,checkStoredPassword,changeStoredPassword,readAlbums,writeAlbums,validateAlbums} from '../../lib/shared.js';
 export default async function handler(req,res) {
   const action = req.query.action;
   if (req.method === 'GET' && action === 'session') return json(res,200,{authenticated:authenticated(req)});

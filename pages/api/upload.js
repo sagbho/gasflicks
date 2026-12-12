@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {put} from '@vercel/blob';
-import {json,allowedOrigin,authenticated} from './_shared.js';
+import {json,allowedOrigin,authenticated} from '../../lib/shared.js';
 const types = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
 export default async function handler(req,res) {
   if (req.method !== 'POST' || !allowedOrigin(req) || !authenticated(req)) return json(res,403,{error:'Forbidden'});
