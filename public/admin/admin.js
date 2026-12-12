@@ -67,7 +67,9 @@ $('#albums').addEventListener('change',async event=>{
     if(input.dataset.upload==='cover') albums[index].cover=urls[0]; else albums[index].gallery.push(...urls);
     input.value='';render();status('Saving album…');
     await api('/api/admin?action=albums',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({albums})});
-    status('Images uploaded and published. Refresh the public page to see them.')
+    const published=await api('/api/albums?check='+Date.now());
+    if(published.albums?.[index]?.cover!==albums[index].cover) throw Error('Upload saved, but public album has not updated. Please try Save changes again.');
+    status('Images published. Refresh the public page to see them.')
   }
   catch(error){status(error.message,true)}
 });
