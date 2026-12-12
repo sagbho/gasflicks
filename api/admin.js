@@ -1,0 +1,23 @@
+import {json,allowedOrigin,authenticated,makeSession,checkPassword,readAlbums,writeAlbums,validateAlbums} from './_shared.js';
+export default async function handler(req,res) {
+  const action = req.query.action;
+  if (req.method === 'GET' && action === 'session') return json(res,200,{authenticated:authenticated(req)});
+  if (req.method === 'GET' && action === 'albums') return authenticated(req) ? json(res,200,{albums:await readAlbums()}) : json(res,401,{error:'Sign in required'});
+  if (req.method !== 'POST' || !allowedOrigin(req)) return json(res,403,{error:'Forbidden'});
+  if (action === 'login') {
+    if (typeof req.body?.password !== 'string' || req.body.password.length > 256 || !checkPassword(req.body.password)) return json(res,401,{error:'Incorrect password'});
+    res.setHeader('Set-Cookie',`gf_admin=${makeSession()}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=28800`);
+    return json(res,200,{ok:true});
+  }
+  if (!authenticated(req)) return json(res,401,{error:'Sign in required'});
+  if (action === 'logout') {
+    res.setHeader('Set-Cookie','gf_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=0');
+    return json(res,200,{ok:true});
+  }
+  if (action === 'albums') {
+    if (!validateAlbums(req.body?.albums)) return json(res,400,{error:'Invalid album data'});
+    try { await writeAlbums(req.body.albums); return json(res,200,{ok:true}); }
+    catch { return json(res,503,{error:'Could not save albums'}); }
+  }
+  return json(res,404,{error:'Not found'});
+}

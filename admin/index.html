@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Album editor — GAS Flicks</title><link rel="icon" type="image/png" href="/images/gas-flicks-logo.png"><link rel="stylesheet" href="/admin/admin.css"></head><body>
+<header><a href="/">← GAS Flicks</a><span>Album editor</span><button id="logout" hidden>Sign out</button></header>
+<main><section id="login"><h1>Sign in</h1><p>Enter your admin password to manage albums.</p><form id="login-form"><label>Password <input id="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form></section>
+<section id="editor" hidden><div class="toolbar"><h1>Albums</h1><div><button id="add">Add album</button><button id="save" class="primary">Save changes</button></div></div><p>Changes appear on the public site after you save. Upload images up to 3 MB each. Keep the total library below 1 GB on Hobby.</p><div id="albums"></div></section><p id="status" role="status"></p></main>
+<script src="/admin/admin.js" defer></script></body></html>

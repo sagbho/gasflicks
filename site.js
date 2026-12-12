@@ -1,6 +1,6 @@
 // Put web-ready photographs in images/ and set cover and gallery paths below.
 // These paths are served as static files from the GAS Flicks Vercel deployment.
-const projects = [
+let projects = [
   { slug: 'detroit-grand-prix', title: 'Detroit Grand Prix', category: 'Motorsport', cover: '', gallery: [] },
   { slug: 'elite-tennis-academy', title: 'Elite Tennis Academy', category: 'Sports & portraits', cover: '', gallery: [] },
   { slug: 'grads-at-umich', title: 'Grads @ UMich', category: 'Portraits', cover: '', gallery: [] },
@@ -15,7 +15,8 @@ const sidebar = document.querySelector('#sidebar');
 const menu = document.querySelector('.mobile-menu');
 document.querySelector('#year').textContent = new Date().getFullYear();
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-document.querySelector('#project-links').innerHTML = projects.map(project => `<a href="/${project.slug}">${escapeHtml(project.title)}</a>`).join('');
+function updateLinks() { document.querySelector('#project-links').innerHTML = projects.map(project => `<a href="/${project.slug}">${escapeHtml(project.title)}</a>`).join(''); }
+updateLinks();
 
 function tile(project, index) {
   const image = project.cover ? `<img loading="lazy" src="${escapeHtml(project.cover)}" alt="${escapeHtml(project.title)}" />` : `<div class="tile-empty"><span class="tile-number">${String(index + 1).padStart(2, '0')}</span><span class="tile-empty-title">${escapeHtml(project.title)}</span></div>`;
@@ -56,3 +57,6 @@ document.addEventListener('click', event => {
 menu.addEventListener('click', () => { const open = sidebar.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); });
 window.addEventListener('popstate', render);
 render();
+fetch('/api/albums').then(response => response.ok ? response.json() : null).then(data => {
+  if (Array.isArray(data?.albums)) { projects = data.albums; updateLinks(); render(); }
+}).catch(() => {});
