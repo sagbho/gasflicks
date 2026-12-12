@@ -1,7 +1,8 @@
-// Add original, web-ready photos under images and set each project's cover and gallery paths here.
+// Put web-ready photographs in images/ and set cover and gallery paths below.
+// These paths are served as static files from the GAS Flicks Vercel deployment.
 const projects = [
-  { slug: 'detroit-grand-prix', title: 'Detroit Grand Prix', category: 'Events / Motorsport', cover: '', gallery: [] },
-  { slug: 'elite-tennis-academy', title: 'Elite Tennis Academy', category: 'Sports / Portraits', cover: '', gallery: [] },
+  { slug: 'detroit-grand-prix', title: 'Detroit Grand Prix', category: 'Motorsport', cover: '', gallery: [] },
+  { slug: 'elite-tennis-academy', title: 'Elite Tennis Academy', category: 'Sports & portraits', cover: '', gallery: [] },
   { slug: 'grads-at-umich', title: 'Grads @ UMich', category: 'Portraits', cover: '', gallery: [] },
   { slug: 'imsa-board', title: 'IMSA Board', category: 'Events', cover: '', gallery: [] },
   { slug: 'mcws', title: 'MCWS / Basketball', category: 'Sports', cover: '', gallery: [] },
@@ -9,21 +10,49 @@ const projects = [
   { slug: 'msa-picnic', title: 'MSA Picnic', category: 'Events', cover: '', gallery: [] },
   { slug: 'psa-mock-mehndi', title: 'PSA Mock Mehndi', category: 'Events', cover: '', gallery: [] },
 ];
-
 const app = document.querySelector('#app');
+const sidebar = document.querySelector('#sidebar');
+const menu = document.querySelector('.mobile-menu');
 document.querySelector('#year').textContent = new Date().getFullYear();
-const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
-function cover(project, index) {
-  const image = project.cover ? `<img loading="lazy" src="${escapeHtml(project.cover)}" alt="${escapeHtml(project.title)}" />` : `<span class="cover-type">${String(index + 1).padStart(2, '0')}</span>`;
-  return `<a class="project" href="/${project.slug}" aria-label="View ${escapeHtml(project.title)}"><div class="project-image tone-${index % 4}">${image}<span class="project-arrow">↗</span></div><div class="project-meta"><h2>${escapeHtml(project.title)}</h2><span>${escapeHtml(project.category)}</span></div></a>`;
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+document.querySelector('#project-links').innerHTML = projects.map(project => `<a href="/${project.slug}">${escapeHtml(project.title)}</a>`).join('');
+
+function tile(project, index) {
+  const image = project.cover ? `<img loading="lazy" src="${escapeHtml(project.cover)}" alt="${escapeHtml(project.title)}" />` : `<div class="tile-empty"><span class="tile-number">${String(index + 1).padStart(2, '0')}</span><span class="tile-empty-title">${escapeHtml(project.title)}</span></div>`;
+  return `<a class="tile tile-${index % 4}${project.cover ? ' has-image' : ''}" href="/${project.slug}" aria-label="View ${escapeHtml(project.title)}">${image}<span class="tile-overlay"><span>${escapeHtml(project.title)}</span></span></a>`;
 }
-function work() { return `<section class="page-title"><p class="eyebrow">SELECTED WORK / 2025</p><h1>Through the<br><em>lens.</em></h1><p>Photography and films from Michigan and beyond.</p></section><section class="project-grid" aria-label="Selected projects">${projects.map(cover).join('')}</section>`; }
-function home() { return `<section class="hero"><div class="hero-top"><span>PHOTO · VIDEO · DESIGN</span><span>BASED IN MICHIGAN / AVAILABLE TO TRAVEL</span></div><div class="hero-copy"><p class="eyebrow">WELCOME TO GAS FLICKS</p><h1>For the moments<br>that <em>move you.</em></h1><p>hello, I'm Sagar / @gasflicks — a multimedia specialist based out of Michigan. I specialize in photo, video, and design projects.</p><a class="text-link" href="/work">EXPLORE MY WORK <span>↗</span></a></div><div class="hero-bottom"><span>INDEPENDENT CREATIVE PRACTICE</span><span>SCROLL TO EXPLORE ↓</span></div></section><section class="section-heading"><span>01 / SELECTED WORK</span><a href="/work">VIEW ALL PROJECTS ↗</a></section><section class="project-grid">${projects.slice(0,4).map(cover).join('')}</section><section class="contact-strip"><span>WANT TO SAY HELLO?</span><a href="/contact">Get in touch. <span>↗</span></a></section>`; }
-function about() { return `<section class="page-title about-page"><p class="eyebrow">ABOUT / GAS FLICKS</p><h1>Behind the<br><em>camera.</em></h1><div class="page-body"><p>hello, I'm Sagar / @gasflicks — a multimedia specialist based out of Michigan.</p><p>I specialize in photo, video, and design projects. I love making work that feels as memorable as the moment itself.</p><a class="text-link" href="/contact">LET'S TALK <span>↗</span></a></div></section>`; }
-function contact() { return `<section class="page-title contact-page"><p class="eyebrow">CONTACT / INQUIRIES</p><h1>Let's make<br><em>something.</em></h1><p>Questions or feedback about my work? I'd love to hear from you.</p><a class="contact-email" href="mailto:gasflicks@gmail.com">gasflicks@gmail.com ↗</a><div class="contact-social"><a href="https://instagram.com/gasflicks" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a><a href="https://www.youtube.com/@GASFlicks" target="_blank" rel="noopener noreferrer">YOUTUBE ↗</a></div></section>`; }
-function detail(project) { const index = projects.indexOf(project); return `<section class="detail"><a class="back-link" href="/work">← ALL WORK</a><p class="eyebrow">${escapeHtml(project.category)} / ${String(index + 1).padStart(2,'0')}</p><h1>${escapeHtml(project.title)}<span>.</span></h1><div class="detail-visual tone-${index % 4}">${project.cover ? `<img src="${escapeHtml(project.cover)}" alt="${escapeHtml(project.title)}" />` : `<span>${String(index + 1).padStart(2,'0')}</span>`}</div>${project.gallery.length ? `<div class="gallery">${project.gallery.map((src,i)=>`<img loading="lazy" src="${escapeHtml(src)}" alt="${escapeHtml(project.title)} photograph ${i+1}" />`).join('')}</div>` : `<p class="gallery-note">More from this project will be added soon.</p>`}<div class="detail-next"><a href="/${projects[(index+1)%projects.length].slug}">NEXT PROJECT <span>${escapeHtml(projects[(index+1)%projects.length].title)} ↗</span></a></div></section>`; }
-function render() { const path = decodeURIComponent(location.pathname).replace(/\/$/, '') || '/'; const project = projects.find(p => `/${p.slug}` === path); app.innerHTML = path === '/' || path === '/home' ? home() : path === '/work' ? work() : path === '/about-me' ? about() : path === '/contact' ? contact() : project ? detail(project) : `<section class="page-title"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>Lost in the <em>frame.</em></h1><a class="text-link" href="/">BACK HOME ↗</a></section>`; document.title = (project?.title || ({'/':'GAS Flicks','/home':'GAS Flicks','/work':'Work','/about-me':'About','/contact':'Contact'}[path] || 'Page not found')) + ' — GAS Flicks'; window.scrollTo(0,0); document.querySelector('.menu-toggle').setAttribute('aria-expanded','false'); document.querySelector('#navigation').classList.remove('open'); }
-document.addEventListener('click', event => { const link = event.target.closest('a[href^="/"]'); if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); history.pushState({}, '', link.href); render(); });
-document.querySelector('.menu-toggle').addEventListener('click', () => { const nav = document.querySelector('#navigation'); const open = nav.classList.toggle('open'); document.querySelector('.menu-toggle').setAttribute('aria-expanded', String(open)); });
+function grid() {
+  return `<section class="work-grid" aria-label="Selected work"><a class="grid-intro" href="/about-me"><span>GAS FLICKS</span><strong>SELECTED<br>WORKS</strong><small>PHOTO / VIDEO / DESIGN</small></a>${projects.map(tile).join('')}</section><div class="grid-end"><a href="#app">↑ Back to top</a></div>`;
+}
+function about() {
+  return `<article class="text-page"><p class="kicker">About</p><h1>GAS Flicks</h1><p class="intro">hello, I'm Sagar / @gasflicks — a multimedia specialist based out of Michigan.</p><p>I make photo, video, and design projects, from portraits and sports to moments that bring people together. This is a selection of the work I've made along the way.</p><p><a class="underlined" href="/work">Explore the work ↗</a></p></article>`;
+}
+function contact() {
+  return `<article class="text-page"><p class="kicker">Contact</p><h1>Say hello.</h1><p class="intro">Questions or feedback about the work? I'd love to hear from you.</p><p><a class="underlined" href="mailto:gasflicks@gmail.com">gasflicks@gmail.com ↗</a></p><p><a href="https://instagram.com/gasflicks" target="_blank" rel="noopener noreferrer">Instagram ↗</a><br><a href="https://www.youtube.com/@GASFlicks" target="_blank" rel="noopener noreferrer">YouTube ↗</a></p></article>`;
+}
+function detail(project) {
+  const index = projects.indexOf(project);
+  const hero = project.cover ? `<img src="${escapeHtml(project.cover)}" alt="${escapeHtml(project.title)}" />` : `<div class="detail-placeholder tile-${index % 4}"><span>${String(index + 1).padStart(2, '0')}</span><strong>${escapeHtml(project.title)}</strong></div>`;
+  const gallery = project.gallery.map((src, i) => `<img loading="lazy" src="${escapeHtml(src)}" alt="${escapeHtml(project.title)} photograph ${i + 1}" />`).join('');
+  const next = projects[(index + 1) % projects.length];
+  return `<article class="project-page"><div class="project-intro"><h1>${escapeHtml(project.title)}</h1><p>${escapeHtml(project.category)}<br>Photography and film by GAS Flicks.</p></div><div class="project-hero">${hero}</div>${gallery ? `<div class="project-gallery">${gallery}</div>` : '<p class="image-note">Selected images from this project will be added here.</p>'}<a class="next-project" href="/${next.slug}"><span>Next project</span><strong>${escapeHtml(next.title)} →</strong></a></article>`;
+}
+function closeMenu() { sidebar.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Open menu'); }
+function render() {
+  const path = decodeURIComponent(location.pathname).replace(/\/$/, '') || '/';
+  const project = projects.find(item => `/${item.slug}` === path);
+  app.innerHTML = path === '/' || path === '/home' || path === '/work' ? grid() : path === '/about-me' ? about() : path === '/contact' ? contact() : project ? detail(project) : `<article class="text-page"><p class="kicker">404</p><h1>Page not found.</h1><a class="underlined" href="/work">Back to the work ↗</a></article>`;
+  const title = project?.title || ({ '/': 'Selected Works', '/home': 'Selected Works', '/work': 'Selected Works', '/about-me': 'About', '/contact': 'Contact' }[path] || 'Page not found');
+  document.title = `${title} — GAS Flicks`;
+  document.querySelectorAll('.sidebar a').forEach(link => { if (new URL(link.href).origin === location.origin && new URL(link.href).pathname === path) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="/"]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault(); history.pushState({}, '', link.href); render();
+});
+menu.addEventListener('click', () => { const open = sidebar.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); });
 window.addEventListener('popstate', render);
 render();
