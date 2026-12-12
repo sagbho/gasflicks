@@ -30,6 +30,7 @@ $('#login-form').addEventListener('submit',async event=>{
 });
 async function load(){albums=(await api('/api/admin?action=albums')).albums;render()}
 $('#logout').addEventListener('click',async()=>{await api('/api/admin?action=logout',{method:'POST'});show(false);status('Signed out')});
+$('#password-form').addEventListener('submit',async event=>{event.preventDefault();if($('#new-password').value!==$('#confirm-password').value){status('New passwords do not match',true);return}try{await api('/api/admin?action=change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword:$('#current-password').value,newPassword:$('#new-password').value})});event.target.reset();status('Password updated')}catch(error){status(error.message,true)}});
 $('#add').addEventListener('click',()=>{albums.push({title:'New album',slug:'new-album-'+Date.now(),category:'Photography',cover:'',gallery:[]});render()});
 $('#save').addEventListener('click',async()=>{
   status('Saving…');

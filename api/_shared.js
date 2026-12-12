@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { list, put } from '@vercel/blob';
 
 export const seed = [
@@ -38,6 +38,12 @@ export function checkPassword(password) {
   const calculated = scryptSync(password,salt,64);
   return timingSafeEqual(calculated,Buffer.from(hash,'hex'));
 }
+function credentialKey() { return createHash('sha256').update(process.env.ADMIN_SESSION_SECRET).digest(); }
+function encryptCredential(value) { const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',credentialKey(),iv); const data=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]); return JSON.stringify({iv:iv.toString('base64url'),tag:cipher.getAuthTag().toString('base64url'),data:data.toString('base64url')}); }
+function decryptCredential(value) { try { const item=JSON.parse(value),decipher=createDecipheriv('aes-256-gcm',credentialKey(),Buffer.from(item.iv,'base64url')); decipher.setAuthTag(Buffer.from(item.tag,'base64url')); return Buffer.concat([decipher.update(Buffer.from(item.data,'base64url')),decipher.final()]).toString('utf8'); } catch { return null; } }
+function checkHash(password,stored) { const [salt,hash]=stored.split(':'); if(!salt || !/^[a-f0-9]{128}$/.test(hash||'')) return false; return timingSafeEqual(scryptSync(password,salt,64),Buffer.from(hash,'hex')); }
+export async function checkStoredPassword(password) { try { const {blobs}=await list({prefix:'albums/admin-credentials.enc',limit:1}); if(blobs.length) { const response=await fetch(blobs[0].url+'?t='+Date.now(),{cache:'no-store'}); const hash=decryptCredential(await response.text()); if(hash) return checkHash(password,hash); } } catch {} return checkPassword(password); }
+export async function changeStoredPassword(password) { const salt=randomBytes(16).toString('hex'),hash=salt+':'+scryptSync(password,salt,64).toString('hex'); await put('albums/admin-credentials.enc',encryptCredential(hash),{access:'public',allowOverwrite:true,cacheControlMaxAge:0,contentType:'text/plain'}); }
 export async function readAlbums() {
   if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error('Blob storage is not connected');
   const {blobs} = await list({prefix:'albums/catalog.json',limit:1});
